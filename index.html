@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Headbands Knowledge Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0c0b14;
+      --surface:#151326;
+      --surface-2:#1d1a34;
+      --surface-3:#272247;
+      --text:#f5f7ff;
+      --muted:#b7b3d2;
+      --border:rgba(255,255,255,.1);
+      --primary:#9b5cff;
+      --secondary:#15d1c5;
+      --accent:#ff4fa3;
+      --good:#5dff92;
+      --warn:#ffd166;
+      --bad:#ff8fab;
+      --shadow:0 18px 60px rgba(0,0,0,.35);
+      --radius:24px;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; font-family:'Space Grotesk',system-ui,sans-serif; color:var(--text);
+      background:radial-gradient(circle at top left, rgba(155,92,255,.22), transparent 28%),
+                 radial-gradient(circle at top right, rgba(21,209,197,.16), transparent 22%),
+                 linear-gradient(180deg, #0b0a13 0%, #100d1d 100%);
+    }
+    .app { width:min(920px, calc(100% - 32px)); margin:24px auto 48px; }
+    .card {
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .hero { padding:28px; }
+    .logo {
+      width:64px; height:64px; border-radius:18px; display:grid; place-items:center; margin-bottom:18px;
+      background:linear-gradient(135deg, var(--primary), var(--secondary)); font:800 24px 'Outfit', sans-serif; color:white;
+      box-shadow:0 12px 32px rgba(155,92,255,.35);
+    }
+    h1,h2,h3,p { margin:0; }
+    .eyebrow { color:var(--secondary); text-transform:uppercase; letter-spacing:.16em; font-size:12px; margin-bottom:10px; }
+    .title { font:800 clamp(32px, 6vw, 58px) 'Outfit', sans-serif; line-height:.96; margin-bottom:14px; }
+    .subtitle { color:var(--muted); font-size:16px; max-width:62ch; }
+    .grid { display:grid; gap:20px; margin-top:20px; }
+    @media (min-width: 880px){ .grid { grid-template-columns: 1fr 1.15fr; align-items:start; } }
+    .panel { padding:22px; }
+    .field { margin-bottom:14px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    input {
+      width:100%; padding:14px 16px; border-radius:16px; border:1px solid var(--border); background:var(--surface);
+      color:var(--text); font:500 16px 'Space Grotesk', sans-serif;
+    }
+    .btn, .choice {
+      width:100%; border:none; border-radius:18px; padding:16px 18px; color:white; cursor:pointer; font:700 16px 'Outfit', sans-serif;
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, opacity .18s ease;
+    }
+    .btn:hover, .choice:hover { transform:translateY(-1px); }
+    .btn-primary { background:linear-gradient(135deg, var(--primary), var(--secondary)); box-shadow:0 16px 36px rgba(21,209,197,.18); }
+    .btn-secondary { background:var(--surface-2); border:1px solid var(--border); }
+    .stack { display:grid; gap:12px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+    .stat { padding:14px; border-radius:18px; background:rgba(255,255,255,.04); border:1px solid var(--border); }
+    .stat b { display:block; font:800 20px 'Outfit', sans-serif; }
+    .stat span { color:var(--muted); font-size:12px; }
+    .quiz { display:none; margin-top:20px; }
+    .quiz.active, .results.active { display:block; }
+    .topbar { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .pill { padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .progress-wrap { margin-bottom:18px; }
+    .progress-label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .progress { height:12px; background:rgba(255,255,255,.07); border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .progress > div { height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--secondary), var(--accent)); }
+    .question-card { padding:24px; }
+    .question-title { font:800 clamp(28px, 5vw, 46px) 'Outfit', sans-serif; line-height:1.02; margin:10px 0 14px; }
+    .question-copy { color:var(--muted); font-size:15px; margin-bottom:18px; }
+    .choice { text-align:left; background:var(--surface-2); border:1px solid rgba(255,255,255,.08); }
+    .choice small { display:block; color:var(--muted); font:500 12px 'Space Grotesk', sans-serif; margin-top:4px; }
+    .choice.vk { background:linear-gradient(135deg, rgba(93,255,146,.18), rgba(21,209,197,.16)); }
+    .choice.k { background:linear-gradient(135deg, rgba(255,209,102,.16), rgba(155,92,255,.14)); }
+    .choice.u { background:linear-gradient(135deg, rgba(255,143,171,.16), rgba(255,79,163,.12)); }
+    .nav { display:flex; gap:12px; margin-top:16px; }
+    .nav .btn { width:auto; flex:1; }
+    .muted { color:var(--muted); }
+    .results { display:none; margin-top:20px; }
+    .results-grid { display:grid; gap:16px; }
+    @media (min-width: 760px){ .results-grid { grid-template-columns:1fr 1fr; } }
+    .result-box { padding:20px; }
+    .mini { font-size:12px; color:var(--muted); }
+    .summary { font:800 42px 'Outfit', sans-serif; margin:6px 0 10px; }
+    .footer-note { margin-top:16px; color:var(--muted); font-size:13px; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card hero" id="introCard">
+      <div class="logo">PK</div>
+      <div class="eyebrow">Peechi Keen Studio</div>
+      <h1 class="title">Headbands Knowledge Scanner</h1>
+      <p class="subtitle">A shareable pop-culture scanner for movies, TV, games, mascots, icons, and nostalgic media. Complete it separately on your own devices, then export the results file and send both files back for overlap analysis.</p>
+      <div class="grid">
+        <div class="card panel">
+          <h2 style="font:800 24px 'Outfit',sans-serif; margin-bottom:14px;">Start quiz</h2>
+          <div class="field">
+            <label for="nameInput">Your name</label>
+            <input id="nameInput" type="text" placeholder="Enter your name" />
+          </div>
+          <div class="field">
+            <label for="deviceInput">Device label</label>
+            <input id="deviceInput" type="text" placeholder="Optional: iPhone, Zoe laptop, etc." />
+          </div>
+          <div class="stack">
+            <button class="btn btn-primary" id="startBtn">Start scanner</button>
+            <button class="btn btn-secondary" id="resumeBtn">Resume saved progress</button>
+          </div>
+          <p class="footer-note">This app stores progress only in this browser while you complete it. At the end, export your results as a CSV file.</p>
+        </div>
+        <div class="card panel">
+          <h2 style="font:800 24px 'Outfit',sans-serif; margin-bottom:14px;">What’s inside</h2>
+          <p class="muted">500 titles and icons across mainstream entertainment, gaming, mascots, cartoons, kids media, and pop-culture properties.</p>
+          <div class="stats">
+            <div class="stat"><b>500</b><span>Total prompts</span></div>
+            <div class="stat"><b>3</b><span>Answer choices</span></div>
+            <div class="stat"><b>1</b><span>Export file each</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz" id="quizSection">
+      <div class="topbar">
+        <div class="pill" id="respondentPill">Respondent</div>
+        <div class="pill" id="categoryPill">Category</div>
+      </div>
+      <div class="progress-wrap card panel">
+        <div class="progress-label">
+          <span id="progressText">Question 1 of 500</span>
+          <span id="percentText">0%</span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="card question-card">
+        <div class="eyebrow">Knowledge check</div>
+        <h2 class="question-title" id="questionTitle">Question</h2>
+        <p class="question-copy">How knowledgeable are you about this title, franchise, icon, or media property?</p>
+        <div class="stack" id="choicesWrap">
+          <button class="choice vk" data-value="Very knowledgeable">Very knowledgeable<small>You know it well and could probably recognize references quickly.</small></button>
+          <button class="choice k" data-value="Knowledgeable">Knowledgeable<small>You know the basics and would likely recognize major references.</small></button>
+          <button class="choice u" data-value="Unknowledgeable">Unknowledgeable<small>You know little to nothing about it.</small></button>
+        </div>
+        <div class="nav">
+          <button class="btn btn-secondary" id="backBtn">Back</button>
+          <button class="btn btn-secondary" id="skipBtn">Skip for now</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="results" id="resultsSection">
+      <div class="card panel">
+        <div class="eyebrow">Complete</div>
+        <h2 style="font:800 36px 'Outfit',sans-serif;">Export your results</h2>
+        <p class="muted">This produces a CSV file with one row per question, tagged with your name, device label, category, and response so the two datasets can be compared cleanly later.</p>
+        <div class="results-grid" style="margin-top:18px;">
+          <div class="card result-box">
+            <div class="mini">Respondent</div>
+            <div class="summary" id="finalName">—</div>
+            <div class="mini" id="finalMeta"></div>
+          </div>
+          <div class="card result-box">
+            <div class="mini">Response counts</div>
+            <div class="summary" id="countSummary">0 / 500</div>
+            <div class="mini" id="mixSummary"></div>
+          </div>
+        </div>
+        <div class="stack" style="margin-top:18px;">
+          <button class="btn btn-primary" id="exportBtn">Download results CSV</button>
+          <button class="btn btn-secondary" id="copyBtn">Copy CSV to clipboard</button>
+          <button class="btn btn-secondary" id="revealBtn">Reveal raw CSV text</button>
+          <button class="btn btn-secondary" id="resetBtn">Start over</button>
+          <textarea id="csvOutput" class="hidden" style="width:100%; min-height:240px; padding:14px; border-radius:16px; border:1px solid var(--border); background:var(--surface); color:var(--text); font:12px/1.45 monospace;"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const QUESTIONS = [
+  ["Marvel Cinematic Universe","Movies & TV"],["Star Wars","Movies & TV"],["Harry Potter","Movies & TV"],["The Lord of the Rings","Movies & TV"],["Game of Thrones","Movies & TV"],["House of the Dragon","Movies & TV"],["The Hunger Games","Movies & TV"],["Twilight","Movies & TV"],["The Matrix","Movies & TV"],["Jurassic Park","Movies & TV"],["Fast & Furious","Movies & TV"],["Mission: Impossible","Movies & TV"],["James Bond","Movies & TV"],["Indiana Jones","Movies & TV"],["Pirates of the Caribbean","Movies & TV"],["Transformers","Movies & TV"],["Avatar","Movies & TV"],["Top Gun","Movies & TV"],["Rocky","Movies & TV"],["Creed","Movies & TV"],["The Godfather","Movies & TV"],["Scarface","Movies & TV"],["Goodfellas","Movies & TV"],["Breaking Bad","Movies & TV"],["Better Call Saul","Movies & TV"],["The Walking Dead","Movies & TV"],["Stranger Things","Movies & TV"],["Wednesday","Movies & TV"],["Euphoria","Movies & TV"],["The Office","Movies & TV"],["Parks and Recreation","Movies & TV"],["Friends","Movies & TV"],["Seinfeld","Movies & TV"],["How I Met Your Mother","Movies & TV"],["Modern Family","Movies & TV"],["Grey's Anatomy","Movies & TV"],["The Bear","Movies & TV"],["Succession","Movies & TV"],["Mad Men","Movies & TV"],["The White Lotus","Movies & TV"],["Yellowstone","Movies & TV"],["Ozark","Movies & TV"],["Narcos","Movies & TV"],["Money Heist","Movies & TV"],["Squid Game","Movies & TV"],["Black Mirror","Movies & TV"],["South Park","Movies & TV"],["Family Guy","Movies & TV"],["The Simpsons","Movies & TV"],["Futurama","Movies & TV"],["Rick and Morty","Movies & TV"],["Bob's Burgers","Movies & TV"],["King of the Hill","Movies & TV"],["Adventure Time","Animation"],["Avatar: The Last Airbender","Animation"],["SpongeBob SquarePants","Animation"],["Scooby-Doo","Animation"],["Looney Tunes","Animation"],["Tom and Jerry","Animation"],["Pokémon","Anime"],["Yu-Gi-Oh!","Anime"],["Dragon Ball Z","Anime"],["Naruto","Anime"],["One Piece","Anime"],["Bleach","Anime"],["Demon Slayer","Anime"],["Jujutsu Kaisen","Anime"],["Attack on Titan","Anime"],["Death Note","Anime"],["My Hero Academia","Anime"],["Sailor Moon","Anime"],["Cowboy Bebop","Anime"],["Neon Genesis Evangelion","Anime"],["Studio Ghibli","Animation"],["Spirited Away","Animation"],["Princess Mononoke","Animation"],["Shrek","Animation"],["Toy Story","Animation"],["Cars","Animation"],["Finding Nemo","Animation"],["Monsters, Inc.","Animation"],["The Incredibles","Animation"],["Frozen","Animation"],["Moana","Animation"],["Encanto","Animation"],["Coco","Animation"],["Mulan","Animation"],["Beauty and the Beast","Animation"],["The Lion King","Animation"],["Aladdin","Animation"],["The Little Mermaid","Animation"],["Tangled","Animation"],["Zootopia","Animation"],["Inside Out","Animation"],["Up","Animation"],["Wall-E","Animation"],["Ratatouille","Animation"],["Despicable Me","Animation"],["Minions","Animation"],["Kung Fu Panda","Animation"],["How to Train Your Dragon","Animation"],["Madagascar","Animation"],["Ice Age","Animation"],["Sing","Animation"],["The Super Mario Bros.","Games"],["Sonic the Hedgehog","Games"],["Mortal Kombat","Games"],["Street Fighter","Games"],["Resident Evil","Games"],["Silent Hill","Games"],["Five Nights at Freddy's","Games"],["Minecraft","Games"],["Fortnite","Games"],["Grand Theft Auto","Games"],["The Last of Us","Games"],["Uncharted","Games"],["Halo","Games"],["Call of Duty","Games"],["Assassin's Creed","Games"],["Tomb Raider","Games"],["The Witcher","Games"],["Fallout","Games"],["Elden Ring","Games"],["World of Warcraft","Games"],["League of Legends","Games"],["Arcane","Animation"],["Dungeons & Dragons","Games"],["Doctor Who","Movies & TV"],["Sherlock","Movies & TV"],["Bridgerton","Movies & TV"],["The Crown","Movies & TV"],["The Handmaid's Tale","Movies & TV"],["Buffy the Vampire Slayer","Movies & TV"],["Supernatural","Movies & TV"],["The Vampire Diaries","Movies & TV"],["Gossip Girl","Movies & TV"],["Pretty Little Liars","Movies & TV"],["Riverdale","Movies & TV"],["Gilmore Girls","Movies & TV"],["Sex and the City","Movies & TV"],["New Girl","Movies & TV"],["Glee","Movies & TV"],["High School Musical","Movies & TV"],["Hannah Montana","Movies & TV"],["Camp Rock","Movies & TV"],["Victorious","Movies & TV"],["iCarly","Movies & TV"],["Drake & Josh","Movies & TV"],["Zoey 101","Movies & TV"],["Lizzie McGuire","Movies & TV"],["That's So Raven","Movies & TV"],["The Suite Life of Zack & Cody","Movies & TV"],["Wizards of Waverly Place","Movies & TV"],["Phineas and Ferb","Animation"],["Power Rangers","Movies & TV"],["Sesame Street","Kids & Family"],["Barney & Friends","Kids & Family"],["Blue's Clues","Kids & Family"],["The Muppets","Kids & Family"],["Saturday Night Live","Movies & TV"],["The Daily Show","Movies & TV"],["Last Week Tonight with John Oliver","Movies & TV"],["The Tonight Show","Movies & TV"],["WWE Raw","Sports & Reality"],["WWE SmackDown","Sports & Reality"],["AEW Dynamite","Sports & Reality"],["The Bachelor","Sports & Reality"],["Love Is Blind","Sports & Reality"],["Too Hot to Handle","Sports & Reality"],["Love Island","Sports & Reality"],["Keeping Up with the Kardashians","Sports & Reality"],["The Kardashians","Sports & Reality"],["Jersey Shore","Sports & Reality"],["The Real Housewives","Sports & Reality"],["RuPaul's Drag Race","Sports & Reality"],["Project Runway","Sports & Reality"],["Shark Tank","Sports & Reality"],["Kitchen Nightmares","Sports & Reality"],["Hell's Kitchen","Sports & Reality"],["MasterChef","Sports & Reality"],["Top Chef","Sports & Reality"],["Survivor","Sports & Reality"],["Big Brother","Sports & Reality"],["The Amazing Race","Sports & Reality"],["American Idol","Sports & Reality"],["The Voice","Sports & Reality"],["Dancing with the Stars","Sports & Reality"],["America's Got Talent","Sports & Reality"],["The Masked Singer","Sports & Reality"],["Jeopardy!","Game Shows"],["Wheel of Fortune","Game Shows"],["Family Feud","Game Shows"],["The Price Is Right","Game Shows"],["Law & Order","Movies & TV"],["Law & Order: SVU","Movies & TV"],["CSI","Movies & TV"],["NCIS","Movies & TV"],["Criminal Minds","Movies & TV"],["Bones","Movies & TV"],["Castle","Movies & TV"],["Monk","Movies & TV"],["Psych","Movies & TV"],["24","Movies & TV"],["Homeland","Movies & TV"],["Reacher","Movies & TV"],["Prison Break","Movies & TV"],["Lost","Movies & TV"],["The X-Files","Movies & TV"],["Fringe","Movies & TV"],["Westworld","Movies & TV"],["Severance","Movies & TV"],["The Mandalorian","Movies & TV"],["Obi-Wan Kenobi","Movies & TV"],["Ahsoka","Movies & TV"],["Andor","Movies & TV"],["Loki","Movies & TV"],["WandaVision","Movies & TV"],["Daredevil","Movies & TV"],["The Flash","Movies & TV"],["Smallville","Movies & TV"],["The Boys","Movies & TV"],["Invincible","Animation"],["The Umbrella Academy","Movies & TV"],["Lucifer","Movies & TV"],["Once Upon a Time","Movies & TV"],["Charmed","Movies & TV"],["Sabrina the Teenage Witch","Movies & TV"],["Hocus Pocus","Movies & TV"],["The Addams Family","Movies & TV"],["Beetlejuice","Movies & TV"],["Ghostbusters","Movies & TV"],["Gremlins","Movies & TV"],["The Nightmare Before Christmas","Animation"],["Coraline","Animation"],["Edward Scissorhands","Movies & TV"],["The Conjuring","Movies & TV"],["Insidious","Movies & TV"],["Saw","Movies & TV"],["Scream","Movies & TV"],["Halloween","Movies & TV"],["Friday the 13th","Movies & TV"],["A Nightmare on Elm Street","Movies & TV"],["Child's Play","Movies & TV"],["Final Destination","Movies & TV"],["The Exorcist","Movies & TV"],["It","Movies & TV"],["The Ring","Movies & TV"],["Hereditary","Movies & TV"],["Midsommar","Movies & TV"],["Get Out","Movies & TV"],["Alien","Movies & TV"],["Predator","Movies & TV"],["Terminator","Movies & TV"],["Robocop","Movies & TV"],["Blade Runner","Movies & TV"],["Dune","Movies & TV"],["Mad Max","Movies & TV"],["Planet of the Apes","Movies & TV"],["Men in Black","Movies & TV"],["Back to the Future","Movies & TV"],["Pacific Rim","Movies & TV"],["Kill Bill","Movies & TV"],["Pulp Fiction","Movies & TV"],["Inglourious Basterds","Movies & TV"],["Titanic","Movies & TV"],["The Notebook","Movies & TV"],["Pretty Woman","Movies & TV"],["Dirty Dancing","Movies & TV"],["Grease","Movies & TV"],["Mamma Mia!","Movies & TV"],["La La Land","Movies & TV"],["A Star Is Born","Movies & TV"],["Chicago","Movies & TV"],["Les Misérables","Movies & TV"],["Mean Girls","Movies & TV"],["Clueless","Movies & TV"],["Bring It On","Movies & TV"],["Legally Blonde","Movies & TV"],["Easy A","Movies & TV"],["10 Things I Hate About You","Movies & TV"],["John Wick","Movies & TV"],["Die Hard","Movies & TV"],["Rush Hour","Movies & TV"],["Bad Boys","Movies & TV"],["Beverly Hills Cop","Movies & TV"],["Taken","Movies & TV"],["Ocean's Eleven","Movies & TV"],["Now You See Me","Movies & TV"],["National Treasure","Movies & TV"],["Knives Out","Movies & TV"],["Sherlock Holmes","Movies & TV"],["The Devil Wears Prada","Movies & TV"],["Barbie","Movies & TV"],["Oppenheimer","Movies & TV"],["The Wolf of Wall Street","Movies & TV"],["The Social Network","Movies & TV"],["Forrest Gump","Movies & TV"],["Saving Private Ryan","Movies & TV"],["Band of Brothers","Movies & TV"],["Gladiator","Movies & TV"],["300","Movies & TV"],["Troy","Movies & TV"],["Vikings","Movies & TV"],["The Princess Diaries","Movies & TV"],["Miss Congeniality","Movies & TV"],["The Parent Trap","Movies & TV"],["Freaky Friday","Movies & TV"],["13 Going on 30","Movies & TV"],["Love Actually","Movies & TV"],["Notting Hill","Movies & TV"],["Elf","Movies & TV"],["Home Alone","Movies & TV"],["A Christmas Story","Movies & TV"],["The Santa Clause","Movies & TV"],["Descendants","Kids & Family"],["The Cheetah Girls","Kids & Family"],["Teen Beach Movie","Kids & Family"],["Bluey","Kids & Family"],["Paw Patrol","Kids & Family"],["Peppa Pig","Kids & Family"],["Cocomelon","Kids & Family"],["Blippi","Kids & Family"],["Miraculous: Tales of Ladybug & Cat Noir","Kids & Family"],["Monster High","Kids & Family"],["American Horror Story","Movies & TV"],["The Haunting of Hill House","Movies & TV"],["The Purge","Movies & TV"],["Interview with the Vampire","Movies & TV"],["Yellowjackets","Movies & TV"],["Outer Banks","Movies & TV"],["Ginny & Georgia","Movies & TV"],["Emily in Paris","Movies & TV"],["Never Have I Ever","Movies & TV"],["Heartstopper","Movies & TV"],["Young Sheldon","Movies & TV"],["The Big Bang Theory","Movies & TV"],["Brooklyn Nine-Nine","Movies & TV"],["Abbott Elementary","Movies & TV"],["Community","Movies & TV"],["30 Rock","Movies & TV"],["Scrubs","Movies & TV"],["Ted Lasso","Movies & TV"],["Only Murders in the Building","Movies & TV"],["The Morning Show","Movies & TV"],["Suits","Movies & TV"],["Chicago Fire","Movies & TV"],["Chicago P.D.","Movies & TV"],["9-1-1","Movies & TV"],["Firefly","Movies & TV"],["Battlestar Galactica","Movies & TV"],["Star Trek","Movies & TV"],["Star Trek: The Next Generation","Movies & TV"],["Star Trek: Strange New Worlds","Movies & TV"],["The Orville","Movies & TV"],["Xena: Warrior Princess","Movies & TV"],["Spartacus","Movies & TV"],["Rome","Movies & TV"],["The Wire","Movies & TV"],["True Detective","Movies & TV"],["Fargo","Movies & TV"],["Mindhunter","Movies & TV"],["Dexter","Movies & TV"],["Orange Is the New Black","Movies & TV"],["The Queen's Gambit","Movies & TV"],["Dallas","Movies & TV"],["Dynasty","Movies & TV"],["Empire","Movies & TV"],["Frasier","Movies & TV"],["Cheers","Movies & TV"],["Roseanne","Movies & TV"],["The Golden Girls","Movies & TV"],["Murder, She Wrote","Movies & TV"],["Matlock","Movies & TV"],["Perry Mason","Movies & TV"],["Miami Vice","Movies & TV"],["Magnum, P.I.","Movies & TV"],["Charlie's Angels","Movies & TV"],["The A-Team","Movies & TV"],["Knight Rider","Movies & TV"],["Baywatch","Movies & TV"],["Walker, Texas Ranger","Movies & TV"],["The Chronicles of Narnia","Books to Screen"],["Percy Jackson & the Olympians","Books to Screen"],["Goosebumps","Books to Screen"],["A Series of Unfortunate Events","Books to Screen"],["Diary of a Wimpy Kid","Books to Screen"],["The Karate Kid","Movies & TV"],["Cobra Kai","Movies & TV"],["Pitch Perfect","Movies & TV"],["Step Up","Movies & TV"],["Magic Mike","Movies & TV"],["Footloose","Movies & TV"],["Black Swan","Movies & TV"],["Hairspray","Movies & TV"],["School of Rock","Movies & TV"],["Napoleon Dynamite","Movies & TV"],["Scott Pilgrim vs. the World","Movies & TV"],["The Breakfast Club","Movies & TV"],["Ferris Bueller's Day Off","Movies & TV"],["The Sandlot","Movies & TV"],["Remember the Titans","Movies & TV"],["Friday Night Lights","Movies & TV"],["Coach Carter","Movies & TV"],["Space Jam","Movies & TV"],["A League of Their Own","Movies & TV"],["Moneyball","Movies & TV"],["The Mighty Ducks","Movies & TV"],["Bend It Like Beckham","Movies & TV"],["Borat","Movies & TV"],["Anchorman","Movies & TV"],["Step Brothers","Movies & TV"],["Wedding Crashers","Movies & TV"],["The Hangover","Movies & TV"],["Superbad","Movies & TV"],["21 Jump Street","Movies & TV"],["Ted","Movies & TV"],["Austin Powers","Movies & TV"],["Wayne's World","Movies & TV"],["Zoolander","Movies & TV"],["Meet the Parents","Movies & TV"],["Dumb and Dumber","Movies & TV"],["Ace Ventura","Movies & TV"],["Bruce Almighty","Movies & TV"],["The Truman Show","Movies & TV"],["Wicked","Movies & TV"],["Nintendo","Games"],["PlayStation","Games"],["Xbox","Games"],["The Legend of Zelda","Games"],["Donkey Kong","Games"],["Kirby","Games"],["Metroid","Games"],["Animal Crossing","Games"],["Mario Kart","Games"],["Super Smash Bros.","Games"],["Paper Mario","Games"],["Luigi's Mansion","Games"],["Yoshi","Games"],["Splatoon","Games"],["Pikmin","Games"],["Fire Emblem","Games"],["Wii Sports","Games"],["Duck Hunt","Games"],["Mega Man","Games"],["Pac-Man","Games"],["Tetris","Games"],["Crash Bandicoot","Games"],["Spyro","Games"],["Ratchet & Clank","Games"],["Jak and Daxter","Games"],["Sly Cooper","Games"],["God of War","Games"],["Gears of War","Games"],["Mass Effect","Games"],["Dragon Age","Games"],["BioShock","Games"],["Borderlands","Games"],["Red Dead Redemption","Games"],["Portal","Games"],["Half-Life","Games"],["Left 4 Dead","Games"],["Dead Space","Games"],["Kingdom Hearts","Games"],["Persona","Games"],["Final Fantasy","Games"],["Devil May Cry","Games"],["Bayonetta","Games"],["Metal Gear Solid","Games"],["Castlevania","Games"],["Tekken","Games"],["Soulcalibur","Games"],["The Sims","Games"],["RollerCoaster Tycoon","Games"],["SimCity","Games"],["Civilization","Games"],["Age of Empires","Games"],["The Oregon Trail","Games"],["Candy Crush","Games"],["Angry Birds","Games"],["Temple Run","Games"],["Subway Surfers","Games"],["Among Us","Games"],["Clash of Clans","Games"],["Brawl Stars","Games"],["Overwatch","Games"],["Valorant","Games"],["Counter-Strike","Games"],["Rainbow Six","Games"],["Apex Legends","Games"],["PUBG","Games"],["Destiny","Games"],["Monster Hunter","Games"],["Dark Souls","Games"],["Bloodborne","Games"],["Sekiro","Games"],["Hades","Games"],["Cuphead","Games"],["Undertale","Games"],["Roblox","Games"],["Poppy Playtime","Games"],["Hello Neighbor","Games"],["Plants vs. Zombies","Games"],["Skylanders","Games"],["Banjo-Kazooie","Games"],["Hitman","Games"],["Need for Speed","Games"],["Forza","Games"],["Gran Turismo","Games"],["Tony Hawk's Pro Skater","Games"],["NBA 2K","Games"],["Madden NFL","Games"],["EA Sports FC","Games"],["The Elder Scrolls","Games"],["Skyrim","Games"],["Diablo","Games"],["StarCraft","Games"],["Warcraft","Games"],["Hearthstone","Games"],["RuneScape","Games"],["Neopets","Games"],["Club Penguin","Games"],["Webkinz","Games"],["Ronald McDonald","Mascots & Icons"],["The Hamburglar","Mascots & Icons"],["Grimace","Mascots & Icons"],["Colonel Sanders","Mascots & Icons"],["The Burger King","Mascots & Icons"],["Tony the Tiger","Mascots & Icons"],["Chester Cheetah","Mascots & Icons"],["Toucan Sam","Mascots & Icons"],["Cap'n Crunch","Mascots & Icons"],["Lucky the Leprechaun","Mascots & Icons"],["Snap, Crackle and Pop","Mascots & Icons"],["The Kool-Aid Man","Mascots & Icons"],["Mr. Peanut","Mascots & Icons"],["The Michelin Man","Mascots & Icons"],["The Pillsbury Doughboy","Mascots & Icons"],["Geico Gecko","Mascots & Icons"],["Flo from Progressive","Mascots & Icons"],["Jake from State Farm","Mascots & Icons"],["Aflac Duck","Mascots & Icons"],["Mayhem from Allstate","Mascots & Icons"],["Smokey Bear","Mascots & Icons"],["Energizer Bunny","Mascots & Icons"],["M&M's Characters","Mascots & Icons"],["The California Raisins","Mascots & Icons"],["The Noid","Mascots & Icons"],["Nesquik Bunny","Mascots & Icons"],["Trix Rabbit","Mascots & Icons"],["Count Chocula","Mascots & Icons"],["The Keebler Elves","Mascots & Icons"],["Pikachu","Mascots & Icons"],["Hello Kitty","Mascots & Icons"],["Mickey Mouse","Mascots & Icons"],["Minnie Mouse","Mascots & Icons"],["Donald Duck","Mascots & Icons"],["Goofy","Mascots & Icons"],["Pluto","Mascots & Icons"],["Buzz Lightyear","Mascots & Icons"],["Woody","Mascots & Icons"],["Elsa","Mascots & Icons"],["Anna","Mascots & Icons"],["Olaf","Mascots & Icons"],["Stitch","Mascots & Icons"],["Garfield","Mascots & Icons"],["Snoopy","Mascots & Icons"],["Charlie Brown","Mascots & Icons"],["The Pink Panther","Mascots & Icons"],["The Grinch","Mascots & Icons"],["Curious George","Mascots & Icons"],["Paddington Bear","Mascots & Icons"],["Dora the Explorer","Kids & Family"],["Blue from Blue's Clues","Kids & Family"],["Clifford the Big Red Dog","Kids & Family"],["Arthur","Kids & Family"],["Strawberry Shortcake","Kids & Family"],["Care Bears","Kids & Family"],["My Little Pony","Kids & Family"],["The Wiggles","Kids & Family"],["Teletubbies","Kids & Family"],["Thomas & Friends","Kids & Family"],["Bob the Builder","Kids & Family"],["The Backyardigans","Kids & Family"],["LazyTown","Kids & Family"],["Yo Gabba Gabba!","Kids & Family"],["VeggieTales","Kids & Family"],["Alvin and the Chipmunks","Kids & Family"],["The Smurfs","Kids & Family"],["Inspector Gadget","Animation"],["He-Man and the Masters of the Universe","Animation"],["She-Ra","Animation"],["ThunderCats","Animation"],["Fraggle Rock","Kids & Family"],["The Jetsons","Animation"],["The Flintstones","Animation"],["Jem and the Holograms","Animation"],["The Powerpuff Girls","Animation"],["Dexter's Laboratory","Animation"],["Johnny Bravo","Animation"],["The Fairly OddParents","Animation"],["Jimmy Neutron","Animation"],["Rugrats","Animation"],["Hey Arnold!","Animation"],["Doug","Animation"],["CatDog","Animation"],["Rocket Power","Animation"],["Invader Zim","Animation"],["Danny Phantom","Animation"]
+];
+const STORAGE_KEY = 'pk-headbands-quiz-v1';
+let state = { name:'', device:'', index:0, answers:{} };
+
+const introCard = document.getElementById('introCard');
+const quizSection = document.getElementById('quizSection');
+const resultsSection = document.getElementById('resultsSection');
+const nameInput = document.getElementById('nameInput');
+const deviceInput = document.getElementById('deviceInput');
+const respondentPill = document.getElementById('respondentPill');
+const categoryPill = document.getElementById('categoryPill');
+const progressText = document.getElementById('progressText');
+const percentText = document.getElementById('percentText');
+const progressBar = document.getElementById('progressBar');
+const questionTitle = document.getElementById('questionTitle');
+const startBtn = document.getElementById('startBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const backBtn = document.getElementById('backBtn');
+const skipBtn = document.getElementById('skipBtn');
+const exportBtn = document.getElementById('exportBtn');
+const copyBtn = document.getElementById('copyBtn');
+const revealBtn = document.getElementById('revealBtn');
+const csvOutput = document.getElementById('csvOutput');
+const resetBtn = document.getElementById('resetBtn');
+
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function loadState(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } }
+function answeredCount(){ return Object.values(state.answers).filter(Boolean).length; }
+function updateIntroFromState(){ nameInput.value = state.name || ''; deviceInput.value = state.device || ''; }
+function showQuiz(){ introCard.classList.add('hidden'); resultsSection.classList.remove('active'); quizSection.classList.add('active'); renderQuestion(); }
+function showResults(){ quizSection.classList.remove('active'); resultsSection.classList.add('active'); introCard.classList.add('hidden'); renderResults(); }
+function startFresh(){ state = { name:nameInput.value.trim(), device:deviceInput.value.trim(), index:0, answers:{} }; if(!state.name){ alert('Please enter a name first.'); return; } saveState(); showQuiz(); }
+function resumeSaved(){ const saved = loadState(); if(!saved){ alert('No saved progress found on this device.'); return; } state = saved; updateIntroFromState(); if(answeredCount() >= QUESTIONS.length){ showResults(); } else { showQuiz(); } }
+function renderQuestion(){
+  if(state.index >= QUESTIONS.length){ showResults(); return; }
+  const [title, category] = QUESTIONS[state.index];
+  respondentPill.textContent = state.name + (state.device ? ' • ' + state.device : '');
+  categoryPill.textContent = category;
+  questionTitle.textContent = title;
+  progressText.textContent = `Question ${state.index + 1} of ${QUESTIONS.length}`;
+  const pct = Math.round((answeredCount()/QUESTIONS.length)*100);
+  percentText.textContent = pct + '% answered';
+  progressBar.style.width = `${((state.index)/QUESTIONS.length)*100}%`;
+  backBtn.disabled = state.index === 0;
+}
+function answerCurrent(value){ state.answers[state.index] = value; if(state.index < QUESTIONS.length - 1){ state.index += 1; saveState(); renderQuestion(); } else { saveState(); showResults(); } }
+function skipCurrent(){ if(state.index < QUESTIONS.length - 1){ state.index += 1; saveState(); renderQuestion(); } else { showResults(); } }
+function goBack(){ if(state.index > 0){ state.index -= 1; saveState(); renderQuestion(); } }
+function renderResults(){
+  document.getElementById('finalName').textContent = state.name;
+  document.getElementById('finalMeta').textContent = `${state.device || 'No device label'} • ${new Date().toLocaleString()}`;
+  const values = Object.values(state.answers);
+  const very = values.filter(v => v === 'Very knowledgeable').length;
+  const know = values.filter(v => v === 'Knowledgeable').length;
+  const un = values.filter(v => v === 'Unknowledgeable').length;
+  document.getElementById('countSummary').textContent = `${values.length} / ${QUESTIONS.length}`;
+  document.getElementById('mixSummary').textContent = `Very knowledgeable: ${very} • Knowledgeable: ${know} • Unknowledgeable: ${un}`;
+}
+function csvEscape(s){ return '"' + String(s ?? '').replaceAll('"', '""') + '"'; }
+function buildCsv(){
+  const rows = [["respondent_name","device_label","timestamp","question_number","title","category","response"]];
+  const stamp = new Date().toISOString();
+  QUESTIONS.forEach((q, idx) => {
+    rows.push([state.name, state.device, stamp, idx + 1, q[0], q[1], state.answers[idx] || '']);
+  });
+  return rows.map(r => r.map(csvEscape).join(',')).join('\n');
+}
+function exportCsv(){
+  const csv = buildCsv();
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  const safeName = (state.name || 'respondent').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  a.href = URL.createObjectURL(blob);
+  a.download = `headbands-knowledge-results-${safeName}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copyCsv(){
+  const csv = buildCsv();
+  try {
+    await navigator.clipboard.writeText(csv);
+    alert('CSV copied to clipboard. Paste it into Notes, Files, Sheets, or a message to save/share it.');
+  } catch (e) {
+    csvOutput.value = csv;
+    csvOutput.classList.remove('hidden');
+    csvOutput.focus();
+    csvOutput.select();
+    alert('Clipboard access was blocked. The raw CSV text is now visible. Tap and copy it manually.');
+  }
+}
+function revealCsv(){
+  csvOutput.value = buildCsv();
+  csvOutput.classList.remove('hidden');
+  csvOutput.focus();
+  csvOutput.select();
+}
+function resetAll(){
+  if(!confirm('Clear all saved progress on this device and start over?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { name:'', device:'', index:0, answers:{} };
+  nameInput.value = '';
+  deviceInput.value = '';
+  introCard.classList.remove('hidden');
+  quizSection.classList.remove('active');
+  resultsSection.classList.remove('active');
+}
+startBtn.addEventListener('click', startFresh);
+resumeBtn.addEventListener('click', resumeSaved);
+backBtn.addEventListener('click', goBack);
+skipBtn.addEventListener('click', skipCurrent);
+exportBtn.addEventListener('click', exportCsv);
+copyBtn.addEventListener('click', copyCsv);
+revealBtn.addEventListener('click', revealCsv);
+resetBtn.addEventListener('click', resetAll);
+document.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => answerCurrent(btn.dataset.value)));
+const saved = loadState();
+if(saved){ state = saved; updateIntroFromState(); }
+</script>
+</body>
+</html>
